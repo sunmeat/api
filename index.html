@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Навчальна демонстрація відкритих REST API без ключів.">
+  <title>API Lab — відкриті дані</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">ПРАКТИКА / REST API</div>
+      <h1>API<span> Lab</span></h1>
+      <p>П'ять відкритих сервісів. Живі дані з інтернету.<br>Без API-ключів, фреймворків та штучного інтелекту.</p>
+      <div class="hero-actions">
+        <button id="refresh-all" type="button">↻ Оновити все</button>
+        <a href="https://github.com/sunmeat/api">Вихідний код ↗</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="intro"><h2>Дані наживо</h2><span>HTML · CSS · JavaScript · Fetch API</span></div>
+    <div class="grid">
+      <section class="card" id="odesa" data-card>
+        <div class="card-head"><div><div class="tag">01 / OPEN-METEO</div><h2>🌊 Одеса</h2></div><button class="refresh" type="button">Оновити</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://open-meteo.com/en/docs">Open-Meteo</a></p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card" id="dnipro" data-card>
+        <div class="card-head"><div><div class="tag">01 / OPEN-METEO</div><h2>🌤️ Дніпро</h2></div><button class="refresh" type="button">Оновити</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://open-meteo.com/en/docs">Open-Meteo</a></p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card" id="currency" data-card>
+        <div class="card-head"><div><div class="tag">02 / EXCHANGE RATES</div><h2>💸 Курси валют</h2></div><button class="refresh" type="button">Оновити</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://bank.gov.ua/">НБУ</a> або <a href="https://github.com/fawazahmed0/currency-api">Currency API</a> (резерв)</p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card" id="cat" data-card>
+        <div class="card-head"><div><div class="tag">03 / CAT FACTS</div><h2>🐈 Котячий факт</h2></div><button class="refresh" type="button">Новий факт</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://catfact.ninja/">Cat Facts</a> · оригінал англійською</p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card" id="countries" data-card>
+        <div class="card-head"><div><div class="tag">04 / COUNTRIES.DEV</div><h2>🌍 Столиці світу</h2></div><button class="refresh" type="button">Інші 5 країн</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://countries.dev/docs">countries.dev</a> · випадкова вибірка у JS</p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card" id="art" data-card>
+        <div class="card-head"><div><div class="tag">05 / ART INSTITUTE OF CHICAGO</div><h2>🎨 Випадкова картина</h2></div><button class="refresh" type="button">Інша картина</button></div>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://api.artic.edu/docs/">Art Institute of Chicago</a> · Public Domain</p>
+        <details><summary>HTTP-запит та JSON</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+    </div>
+    <section class="lesson">
+      <h2>Як це працює?</h2>
+      <p>Браузер надсилає HTTP-запит, отримує JSON та відображає дані на сторінці. Відкрийте «HTTP-запит та JSON» у будь-якій картці або вкладку Network у DevTools (F12).</p>
+      <pre><code>const response = await fetch("https://catfact.ninja/fact");
+const data = await response.json();
+console.log(data.fact);</code></pre>
+      <p>Для навчальних запитів не потрібні сервер, бібліотеки, API-ключі чи змінні середовища.</p>
+    </section>
+    <noscript>Увімкніть JavaScript, щоб завантажити дані.</noscript>
+  </main>
+  <footer class="container">API Lab · Навчальний приклад · Дані надають сторонні сервіси.</footer>
+</body>
+</html>
