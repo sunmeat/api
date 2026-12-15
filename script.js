@@ -16,11 +16,11 @@ async function getJSON(card, url, options = {}) {
   $(".request", card).textContent += method + " " + url +
     (options.body ? "\n" + JSON.stringify(JSON.parse(options.body), null, 2) : "") + "\n";
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
     $(".request", card).textContent += "HTTP " + response.status + "\n\n";
-    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (!response.ok) { let message="HTTP "+response.status; try { const error=await response.json(); if(typeof error.error==="string") message += ": "+error.error; } catch {} throw new Error(message); }
     const data = await response.json();
     $(".json", card).textContent = JSON.stringify(data, null, 2);
     return data;
@@ -187,7 +187,68 @@ async function artwork(card) {
   return result;
 }
 
+
+function formatNumber(n) { return Number.isFinite(n) ? n.toLocaleString("uk-UA",{maximumFractionDigits:1}) : "—"; }
+function safeLink(label,url) {
+  const a=element("a",label);
+  a.href=url; a.target="_blank"; a.rel="noopener noreferrer";
+  return a;
+}
+async function movies(card) {
+  const data=await getJSON(card,"/api/movies");
+  const list=element("div",undefined,"movie-list");
+  data.results.forEach((movie,i)=>{
+    const row=element("div",undefined,"movie-item");
+    row.append(element("span",String(i+1),"rank"));
+    if(movie.poster) {
+      const img=element("img",undefined,"movie-poster");
+      img.src=movie.poster; img.alt=movie.title; img.loading="lazy";
+      row.append(img);
+    }
+    const info=element("div",undefined,"movie-info");
+    info.append(safeLink(movie.title,"https://www.themoviedb.org/movie/"+movie.id),
+      element("div",(movie.year||"—")+" · "+formatNumber(movie.votes)+" голосів","muted"));
+    row.append(info,element("strong","★ "+formatNumber(movie.rating)+"/10"));
+    list.append(row);
+  });
+  return list;
+}
+async function asteroids(card) {
+  const data=await getJSON(card,"/api/asteroids");
+  const list=element("div",undefined,"asteroid-list");
+  list.append(element("p","Період: "+data.start+" — "+data.end+" (UTC) · знайдено "+data.results.length,"muted"));
+  if(!data.results.length) list.append(element("p","Немає прогнозованих зближень у цьому періоді."));
+  data.results.forEach((a,i)=>{
+    const row=element("div",undefined,"asteroid-item");
+    row.append(element("strong",(i+1)+". "+a.name),
+      element("p","Проліт: "+new Date(a.approach).toLocaleString("uk-UA",{timeZone:"UTC"})+" UTC","muted"),
+      element("p","Відстань: "+formatNumber(a.distanceKm)+" км · швидкість: "+formatNumber(a.speedKmh)+" км/год"),
+      element("p","Діаметр: "+formatNumber(a.diameterMin)+"–"+formatNumber(a.diameterMax)+" м · "+(a.hazardous?"потенційно небезпечний за класифікацією NASA (не прогноз зіткнення)":"не класифікований як потенційно небезпечний"),"muted"));
+    list.append(row);
+  });
+  return list;
+}
+async function images(card) {
+  const q=$("#image-query",card).value.trim();
+  if(!q) return element("p","Введіть ключове слово та натисніть «Знайти 5 фото».","muted");
+  const data=await getJSON(card,"/api/images?q="+encodeURIComponent(q));
+  if(!data.results.length) return element("p","Нічого не знайдено. Спробуйте інше слово.");
+  const result=element("div");
+  result.append(element("p","Знайдено: "+data.total+" · показано: "+data.results.length,"muted"));
+  const gallery=element("div",undefined,"image-gallery");
+  data.results.forEach(photo=>{
+    const a=safeLink("",photo.page);
+    const img=element("img");
+    img.src=photo.preview; img.alt=photo.tags||"Зображення Pixabay"; img.loading="lazy";
+    a.append(img,element("span",photo.user+" / Pixabay ↗"));
+    gallery.append(a);
+  });
+  result.append(gallery);
+  return result;
+}
+
 const loaders = {
+  movies, asteroids, images,
   odesa: card => weather(card, 46.4825, 30.7233),
   dnipro: card => weather(card, 48.4647, 35.0462),
   currency: exchange,
@@ -218,16 +279,20 @@ async function load(card) {
 }
 
 const cards = [...document.querySelectorAll("[data-card]")];
-cards.forEach(card => $(".refresh", card).addEventListener("click", () => load(card)));
+cards.forEach(card => {
+  if(card.id==="images") $(".image-search",card).addEventListener("submit",event=>{event.preventDefault();load(card);});
+  else $(".refresh",card).addEventListener("click",()=>load(card));
+});
 
 async function loadAll() {
   const button = $("#refresh-all");
   button.disabled = true;
   try {
-    await Promise.allSettled(cards.map(load));
+    await Promise.allSettled(cards.filter(card=>card.id!=="images" || $("#image-query",card).value.trim()).map(load));
   } finally {
     button.disabled = false;
   }
 }
 $("#refresh-all").addEventListener("click", loadAll);
+$(".result", $("#images")).textContent = "Введіть ключове слово, щоб почати пошук.";
 loadAll();

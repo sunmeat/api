@@ -13,7 +13,7 @@
     <div class="container">
       <div class="eyebrow">ПРАКТИКА / REST API</div>
       <h1>API<span> Lab</span></h1>
-      <p>П'ять відкритих сервісів. Живі дані з інтернету.<br>Без API-ключів, фреймворків та штучного інтелекту.</p>
+      <p>Відкриті API та API з ключами. Живі дані з інтернету.<br>Без фреймворків та штучного інтелекту.</p>
       <div class="hero-actions">
         <button id="refresh-all" type="button">↻ Оновити все</button>
         <a href="https://github.com/sunmeat/api">Вихідний код ↗</a>
@@ -21,7 +21,7 @@
     </div>
   </header>
   <main class="container">
-    <div class="intro"><h2>Дані наживо</h2><span>HTML · CSS · JavaScript · Fetch API</span></div>
+    <div class="intro"><h2>🔓 API без ключів</h2><span>HTML · CSS · JavaScript · Fetch API</span></div>
     <div class="grid">
       <section class="card" id="odesa" data-card>
         <div class="card-head"><div><div class="tag">01 / OPEN-METEO</div><h2>🌊 Одеса</h2></div><button class="refresh" type="button">Оновити</button></div>
@@ -66,7 +66,39 @@
       <pre><code>const response = await fetch("https://catfact.ninja/fact");
 const data = await response.json();
 console.log(data.fact);</code></pre>
-      <p>Для навчальних запитів не потрібні сервер, бібліотеки, API-ключі чи змінні середовища.</p>
+      <p>Для цих відкритих API не потрібні сервер, бібліотеки, API-ключі чи змінні середовища.</p>
+    </section>
+    <div class="intro" id="keyed"><h2>🔐 API з ключами</h2><span>Браузер → Vercel Functions → зовнішній API</span></div>
+    <p class="muted">Ключі зберігаються на сервері. У браузер надходять тільки дані, необхідні для демонстрації.</p>
+    <div class="grid keyed-grid">
+      <section class="card keyed-card" id="movies" data-card>
+        <div class="card-head"><div><div class="tag">06 / TMDB</div><h2>🎬 Топ-10 фільмів</h2></div><button class="refresh" type="button">Оновити</button></div>
+        <p class="muted">Рейтинг користувачів TMDB, не IMDb. <a href="https://www.imdb.com/chart/top/">IMDb Top 250 ↗</a></p>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://www.themoviedb.org/">TMDB</a> · This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <details><summary>HTTP-запит та JSON (без секретів)</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card keyed-card" id="asteroids" data-card>
+        <div class="card-head"><div><div class="tag">07 / NASA NEOWS</div><h2>☄️ Найближчі 10 астероїдів</h2></div><button class="refresh" type="button">Оновити</button></div>
+        <p class="muted">Майбутні зближення із Землею протягом 7 днів. Зближення не означає зіткнення.</p>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://api.nasa.gov/">NASA / JPL</a> · UTC</p>
+        <details><summary>HTTP-запит та JSON (без секретів)</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+      <section class="card keyed-card" id="images" data-card>
+        <div class="card-head"><div><div class="tag">08 / PIXABAY</div><h2>🖼️ Пошук зображень</h2></div></div>
+        <form class="image-search"><label for="image-query">Ключове слово</label><div class="search-row"><input id="image-query" type="search" maxlength="100" placeholder="Наприклад: cats, Odesa, Christmas" required><button class="refresh" type="submit">Знайти 5 фото</button></div></form>
+        <div class="result" aria-live="polite"></div>
+        <p class="source">Джерело: <a href="https://pixabay.com/">Pixabay</a> · тимчасові прев’ю результатів пошуку</p>
+        <details><summary>HTTP-запит та JSON (без секретів)</summary><pre class="request"></pre><pre class="json"></pre></details>
+      </section>
+    </div>
+    <section class="lesson">
+      <h2>Чому потрібен сервер?</h2>
+      <p>У розділі без ключів браузер звертається безпосередньо до стороннього API. Тут браузер звертається до власної функції Vercel, а функція читає ключ із process.env і надсилає запит постачальнику. Секрет не потрапляє у HTML або JSON.</p>
+      <pre><code>const response = await fetch("/api/movies");
+const data = await response.json();
+console.log(data);</code></pre>
     </section>
     <noscript>Увімкніть JavaScript, щоб завантажити дані.</noscript>
   </main>
