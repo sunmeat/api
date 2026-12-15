@@ -7,13 +7,14 @@
   <title>API Lab — відкриті дані</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./script.js" defer></script>
+  <script src="./jokes.js" defer></script>
 </head>
 <body>
   <header class="hero">
     <div class="container">
       <div class="eyebrow">ПРАКТИКА / REST API</div>
       <h1>API<span> Lab</span></h1>
-      <p>Відкриті API та API з ключами. Живі дані з інтернету.<br>Без фреймворків та штучного інтелекту.</p>
+      <p>Відкриті API, API з ключами та генеративний ШІ. Живі дані з інтернету.<br>Без фреймворків · від простого HTTP до генеративного ШІ.</p>
       <div class="hero-actions">
         <button id="refresh-all" type="button">↻ Оновити все</button>
         <a href="https://github.com/sunmeat/api">Вихідний код ↗</a>
@@ -99,6 +100,37 @@ console.log(data.fact);</code></pre>
       <pre><code>const response = await fetch("/api/movies");
 const data = await response.json();
 console.log(data);</code></pre>
+    </section>
+    <div class="intro" id="ai"><h2>🤖 AI API — асистент анекдотів</h2><span>DeepSeek V4.1 Flash · Deploy.com</span></div>
+    <section class="card joke-card">
+      <div class="tag">09 / GENERATIVE AI</div>
+      <h2>Одеський гуморист</h2>
+      <p>Обери тему — ШІ вигадає новий короткий анекдот українською мовою.</p>
+      <form id="joke-form">
+        <fieldset id="joke-topics"><legend>Тема анекдоту</legend>
+          <label><input type="radio" name="topic" value="odesa" checked> 🌊 Одеса</label>
+          <label><input type="radio" name="topic" value="ai"> 🤖 ШІ</label>
+          <label><input type="radio" name="topic" value="cats"> 🐈 Коти</label>
+          <label><input type="radio" name="topic" value="dogs"> 🐕 Собаки</label>
+        </fieldset>
+        <button id="joke-submit" type="submit">Розкажи анекдот</button>
+      </form>
+      <p class="muted" id="joke-quota">До 15 спроб на IP за весь період демонстрації. Спільна мережа може мати спільний ліміт.</p>
+      <div id="joke-result" class="joke-result" role="status" aria-live="polite">Обери тему та натисни кнопку. Платний запит виконується тільки після натискання.</div>
+      <button id="joke-copy" type="button" hidden>Копіювати анекдот</button>
+      <details><summary>HTTP-запит та JSON (без секретів)</summary><pre id="joke-request">POST /api/joke</pre><pre id="joke-json"></pre></details>
+      <p class="source">Модель: DeepSeek-V4.1-Flash-1214 · <a href="https://deploy.com/">Deploy.com</a>. Жарт створюється ШІ та може бути невдалим.</p>
+    </section>
+    <section class="lesson">
+      <h2>Як обмежити витрати на ШІ?</h2>
+      <p>На сервері дозволені лише чотири теми, модель та інструкції фіксовані. Кількість спроб зберігається у приватному сховищі. Перед кожним запитом резервується бюджет; при помилці сховища платний запит не надсилається.</p>
+      <pre><code>const response = await fetch("/api/joke", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ topic: "cats" })
+});
+const data = await response.json();
+console.log(data.joke);</code></pre>
     </section>
     <noscript>Увімкніть JavaScript, щоб завантажити дані.</noscript>
   </main>
